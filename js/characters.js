@@ -268,7 +268,7 @@ export const characters = {
       },
       {
         label: "연령 / 신장",
-        value: "1,024세 (외관 30세) · 181cm",
+        value: "30세 (본 나이 1024년) · 181cm",
       },
       {
         label: "선호 호칭",
