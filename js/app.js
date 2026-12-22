@@ -1,4 +1,4 @@
-import { characters, catalog, categories } from "./characters.js";
+import { characters, catalog, categories } from "./record-data.js";
 import {
   $,
   $$,
@@ -10,6 +10,8 @@ import {
   setPortrait,
   bindPortraits,
 } from "./utils.js";
+import { houses, houseById } from "./houses.js";
+import { confidentialRecords } from "./confidential.js";
 import { ArchiveAudio } from "./audio.js";
 import { ArchiveEffects } from "./animations.js";
 import { Particles } from "./particles.js";
@@ -26,12 +28,18 @@ const ids = Object.keys(characters),
 let currentId = ids[0],
   tabIndex = 0,
   unlocked = false,
-  currentView = "faculty",
+  currentView = "archive",
+  grade = "all",
+  selectedHouse = "all",
+  studentUnlocked = new Set(),
+  deepUnlocked = new Set(),
   type = "all",
   affiliation = "all",
   query = "",
   customPortrait = storage.get("aeterna_custom_portrait", "off") === "on";
-const symbols = { ward: "⬡", feather: "❧", sun: "☼" };
+const symbols = { ward: "⬡", feather: "❧", sun: "☼", star: "✧" };
+const mark = m => symbols[m.symbol] || m.symbol || "✧";
+const isStudent = id => meta(id).type === "student";
 let explored = {};
 try {
   explored = JSON.parse(storage.get("aeterna_exploration", "{}")) || {};
@@ -56,6 +64,7 @@ function meta(id) {
     id,
   };
 }
+function renderFilters(){
 $("#typeFilter").innerHTML = categories
   .map(
     (c) =>
@@ -64,9 +73,15 @@ $("#typeFilter").innerHTML = categories
   .join("");
 $("#affiliationFilter").innerHTML =
   '<option value="all">전체 소속</option>' +
-  [...new Set(ids.map((id) => meta(id).affiliation))]
+  [...new Set(ids.filter(id=>meta(id).type===(currentView==="students"?"student":"faculty")).map((id) => meta(id).affiliation))]
     .map((a) => `<option value="${e(a)}">${e(a)}</option>`)
     .join("");
+$("#typeFilter").value = type;
+$("#affiliationFilter").value = affiliation;
+$("#gradeFilter").innerHTML='<option value="all">전체 학년</option>'+[...new Set(ids.filter(id=>isStudent(id)).map(id=>characters[id].grade?.match(/^\d+/)?.[0]).filter(Boolean))].sort((a,b)=>a-b).map(g=>'<option value="'+e(g)+'">'+e(g)+'학년</option>').join("");
+$("#gradeFilter").value = grade;
+$("#characterSearch").value = query;
+}
 function filteredIds() {
   const q = query
     .normalize("NFD")
@@ -76,6 +91,9 @@ function filteredIds() {
     const c = characters[id],
       m = meta(id);
     return (
+      m.type === (currentView === "students" ? "student" : "faculty") &&
+      (currentView !== "students" || (selectedHouse === "all" || m.house === selectedHouse)) &&
+      (grade === "all" || c.grade?.startsWith(grade)) &&
       (type === "all" || type === m.type) &&
       (affiliation === "all" || affiliation === m.affiliation) &&
       (!q ||
@@ -93,14 +111,16 @@ function renderCards() {
     .map((id) => {
       const c = characters[id],
         m = meta(id);
-      return `<button class="character-card" data-character-id="${e(id)}" style="--card-accent:${m.color}" aria-pressed="${id === currentId}" aria-label="${e(c.koreanName)} · ${e(m.subject || m.affiliation)} 기록 선택"><img class="card-thumb" data-portrait="${e(id)}" alt="" width="68" height="78"><span class="card-information"><span class="eyebrow">${e(c.englishName)}</span><strong>${e(c.koreanName)}</strong><small>${e(m.subject || m.affiliation)}</small></span><span class="card-symbol" aria-hidden="true">${symbols[m.symbol] || "✧"}</span><span class="selected-mark" aria-hidden="true" ${id === currentId ? "" : "hidden"}>✧</span></button>`;
+      return `<button class="character-card" data-character-id="${e(id)}" style="--card-accent:${m.color}" aria-pressed="${id === currentId}" aria-label="${e(c.koreanName)} · ${e(m.subject || m.affiliation)} 기록 선택"><img class="card-thumb" data-portrait="${e(id)}" alt="" width="68" height="78"><span class="card-information"><span class="eyebrow">${e(c.englishName)}</span><strong>${e(c.koreanName)}</strong><small>${e(m.subject || m.affiliation)}</small></span><span class="card-symbol" aria-hidden="true">${m.house ? `<img class="mini-crest" src="./${houseById[m.house].image}" alt="${e(houseById[m.house].name)}">` : mark(m)}</span><span class="selected-mark" aria-hidden="true" ${id === currentId ? "" : "hidden"}>✧</span></button>`;
     })
     .join("");
   bindPortraits($("#characterCards"), characters, catalog);
   $("#recordCount").textContent = list.length + " RECORDS";
   $("#emptyCatalog").hidden = list.length > 0;
   $("#profile").hidden = list.length === 0;
+  if (!list.length) $("#clearanceButton").hidden = true;
   if (list.length && !list.includes(currentId)) selectCharacter(list[0], false);
+  if (list.length) syncClearance();
 }
 function updateCardSelection() {
   $$("[data-character-id]").forEach((b) => {
@@ -135,13 +155,19 @@ function selectCharacter(id, animate = true) {
   $("#koreanName").textContent = c.koreanName;
   $("#subtitle").textContent = c.subtitle;
   $("#quote").textContent = c.quote;
+  $("#quote").hidden = !c.quote;
+  $("#profile").dataset.kind = m.type;
+  $("#profile").setAttribute("aria-label", isStudent(id)?"선택된 학생 상세 기록":"선택된 교원 상세 기록");
+  $("#dossierLabel").textContent = isStudent(id)?"AETERNA · STUDENT DOSSIER":"AETERNA · FACULTY DOSSIER";
+  syncClearance();
   $("#portraitSubject").textContent = m.subject || m.affiliation;
-  $("#portraitMark").textContent = symbols[m.symbol] || "✧";
+  $("#portraitMark").innerHTML = m.house ? `<img class="profile-crest" src="./${houseById[m.house].image}" alt="${e(houseById[m.house].name)}">` : e(mark(m));
   $("#specs").innerHTML = c.specs
     .map((s) => `<div><dt>${e(s.label)}</dt><dd>${e(s.value)}</dd></div>`)
     .join("");
   updatePortrait();
   updateCardSelection();
+  $("#relicWidget").hidden = !m.relic;
   simulators.renderRelic(m.relic);
   renderTabs();
   renderDetail();
@@ -162,15 +188,40 @@ function renderTabs() {
     .join("");
   $("#detailContent").setAttribute("aria-labelledby", "detailTab-" + tabIndex);
 }
-function lockedRecord() {
-  return `<section class="locked-record"><span class="wax-seal" aria-hidden="true">A</span><h3>심층 기밀 기록 · 봉인됨</h3><div class="redacted" aria-hidden="true"><i></i><i></i><i></i></div><p>교원의 사적인 속마음과 이면 기록은 기밀 등급으로 봉인되어 있습니다.</p><button data-unlock class="outline-button">심층 기밀 봉인 해제하기</button><p class="source-note">세계관 몰입을 위한 연출용 봉인입니다.</p></section>`;
+function syncClearance(){
+ const c=characters[currentId], student=isStudent(currentId), open=student?studentUnlocked.has(currentId):unlocked;
+ $("#clearanceButton").hidden = !["faculty","students"].includes(currentView) || !!c.pending || (student&&!c.secretId) || $("#profile").hidden;
+ $("#clearanceButton").setAttribute("aria-pressed",open);
+ $("#clearanceLabel").textContent=open?"심층 기밀 해제됨":student?"공식 학생 기록":"공식 교원 기록";
+ $("#clearanceButton small").textContent=open?"다시 봉인":"봉인 해제";
+ $("#recordStamp").textContent=open?"심층 기밀 기록":student?"학생 기록":"교원 기록";
+ document.body.classList.toggle("confidential", open && ["faculty","students"].includes(currentView));
+}
+function paragraphs(text){return String(text||"").split(/\n\n+/).filter(Boolean).map(p=>'<p>'+e(p).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')+'</p>').join("")}
+function studentDetail(c){
+ const labels=["특징","실력 및 학습 태도","과거사","성격"], keys=["features","learning","past","personality"];
+ if(tabIndex<4) return `<section class="record-section student-prose"><h3>${labels[tabIndex]}</h3>${paragraphs(c.sections[keys[tabIndex]])}${tabIndex===2&&c.secretId?'<button class="outline-button" data-student-secret>별도 봉인 기록 열람</button>':''}</section>`;
+ if(tabIndex===4)return `<section class="record-section"><h3>대사 아카이브</h3>${[c.quote,...c.lines].map(t=>`<div class="dialogue-entry"><span aria-hidden="true">${e(c.symbol)}</span><p>${e(t)}</p></div>`).join("")}</section>`;
+ if(c.secretId&&tabIndex===5){
+   if(!studentUnlocked.has(c.id))return lockedRecord(true);
+   const rec=confidentialRecords[c.secretId],deep=c.deepSecretId&&confidentialRecords[c.deepSecretId];
+   const isDeep=deepUnlocked.has(c.id);
+   return `<section class="secret-record record-section student-prose"><p class="eyebrow">CONFIDENTIAL · AETERNA</p><h3>${e(rec.title)}</h3>${paragraphs(rec.text)}<button class="outline-button" data-unlock>다시 봉인</button></section>`+
+    (deep?(isDeep?`<section class="secret-record record-section student-prose deep-record" id="deepRecord"><p class="eyebrow">ARCANUM · RESTRICTED RECORD</p><h3>${e(deep.title)}</h3>${deep.sections.map(ch=>`<div class="deep-chapter"><h4>${e(ch.title)}</h4>${paragraphs(ch.text)}</div>`).join("")}<button class="outline-button" data-deep-unlock>기밀 과거사 다시 봉인</button></section>`:`<section class="locked-record deep-record" id="deepRecord"><span class="wax-seal" aria-hidden="true">✧</span><h3>열람 기밀 과거사 · 이중 봉인</h3><div class="redacted" aria-hidden="true"><i></i><i></i><i></i></div><p>사건의 세부 경위가 별도의 봉인 아래 보관되어 있습니다.</p><button class="outline-button" data-deep-unlock>기밀 과거사 봉인 해제</button></section>`):"");
+ }
+ return '<section class="record-section"><h3>교수진 관찰 및 인물 관계</h3><p>아직 별도로 등록된 관찰 일지 또는 확인된 인물 관계가 없습니다.</p><button class="outline-button" data-view="relationships">전체 인물 관계도 열람</button></section>';
+}
+function lockedRecord(student=false) {
+  return `<section class="locked-record"><span class="wax-seal" aria-hidden="true">A</span><h3>심층 기밀 기록 · 봉인됨</h3><div class="redacted" aria-hidden="true"><i></i><i></i><i></i></div><p>${student?"해당 학생의 심층 기록은 별도 봉인되어 있습니다.":"교원의 사적인 속마음과 이면 기록은 기밀 등급으로 봉인되어 있습니다."}</p><button data-unlock class="outline-button">심층 기밀 봉인 해제하기</button></section>`;
 }
 function renderDetail() {
   const c = characters[currentId],
     m = meta(currentId),
     container = $("#detailContent");
   let content = "";
-  if (tabIndex === 0) {
+  if (isStudent(currentId)) content=studentDetail(c);
+  else if (c.pending) content='<section class="record-section pending-record"><span class="wax-seal" aria-hidden="true">✧</span><h3>기록 편찬 중</h3><p>이름과 공식 초상화가 등록되었습니다. 담당 과목, 성격 및 경력 등은 아직 보관소에 등록되지 않았습니다.</p></section>';
+  else if (tabIndex === 0) {
     content = `<section class="record-section"><h3>교원 기록 요약</h3><p>${e(c.overview.summary)}</p></section><section class="record-section"><h3>경력과 업적</h3><ul class="career-list">${c.careers.map((t) => `<li>${e(t)}</li>`).join("")}</ul></section><section class="record-section"><h3>마법 역량 및 수업 지표</h3>${c.overview.stats.map((s) => `<div class="stat-row"><div class="stat-header"><span>${e(s.name)}</span><span>${s.value} / 100</span></div><div class="stat-track" role="meter" aria-label="${e(s.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.value}"><span style="width:${s.value}%"></span></div><div class="stat-note">${e(s.note)}</div></div>`).join("")}</section><section class="record-section"><h3>수업 관련 기록</h3>${c.overview.classEval.map((v) => `<div class="class-entry"><h4>${e(v.title)}</h4><p>${e(v.detail)}</p></div>`).join("")}</section>${unlocked ? `<section class="secret-record record-section reveal"><h3>심층 학적 코멘트</h3><p>${e(c.overview.secretNote)}</p></section>` : lockedRecord()}`;
   } else if (tabIndex === 1) {
     content = simulators.render(m.simulator);
@@ -187,7 +238,7 @@ function renderDetail() {
   simulators.updateSolar();
   readTabs[currentId] ??= new Set();
   readTabs[currentId].add(tabIndex);
-  if (readTabs[currentId].size >= c.subTabs.length)
+  if (!c.pending && readTabs[currentId].size >= c.subTabs.length)
     discover(
       "read-" + currentId,
       c.koreanName + "의 모든 상세 기록을 대조했습니다.",
@@ -205,7 +256,7 @@ function setTab(index, { focus = false } = {}) {
   });
   $("#detailContent").setAttribute("aria-labelledby", "detailTab-" + index);
   renderDetail();
-  audio.play("page");
+  audio.play(isStudent(currentId)&&characters[currentId].subTabs[index]==="심층 기밀"&&!studentUnlocked.has(currentId)?"denied":"page");
   if (focus) {
     const tab = $(`[data-tab="${index}"]`);
     tab.focus({ preventScroll: true });
@@ -217,6 +268,13 @@ function setTab(index, { focus = false } = {}) {
   }
 }
 function toggleClearance() {
+  if (isStudent(currentId)){
+   const c=characters[currentId]; if(!c.secretId)return;
+   if(studentUnlocked.has(currentId)){studentUnlocked.delete(currentId);deepUnlocked.delete(currentId);}else studentUnlocked.add(currentId);
+   syncClearance(); if(studentUnlocked.has(currentId))setTab(c.subTabs.indexOf("심층 기밀"));else renderDetail();
+   audio.play("seal"); particles.burst(13); return;
+  }
+  if(characters[currentId].pending)return;
   unlocked = !unlocked;
   document.body.classList.toggle("confidential", unlocked);
   $("#clearanceLabel").textContent = unlocked
@@ -239,28 +297,52 @@ function toggleClearance() {
       : "공식 교원 열람 등급으로 복귀했습니다.",
   );
 }
-function switchView(view) {
-  if (!["faculty", "relationships", "documents"].includes(view)) return;
-  currentView = view;
-  for (const v of ["faculty", "relationships", "documents"])
-    $("#" + v + "View").hidden = v !== view;
-  $$("[data-view]").forEach((b) => {
-    if (b.dataset.view === view) b.setAttribute("aria-current", "page");
-    else b.removeAttribute("aria-current");
-  });
-  updateHash();
-  audio.play("page");
+function resetFilters(){
+ type=affiliation=grade=selectedHouse="all";query=""; renderFilters();
 }
-function updateHash() {
-  const hash = currentView === "faculty" ? "faculty/" + currentId : currentView;
-  history.replaceState(null, "", "#" + hash);
+function renderHouses() {
+ $("#houseCards").innerHTML=houses.map(h=>`<button class="house-card" data-house="${h.id}" aria-pressed="${selectedHouse===h.id}" style="--house-main:${h.main};--house-dark:${h.dark};--house-accent:${h.accent}"><img src="./${h.image}" alt="${e(h.name)} 문장"><span class="house-latin">${e(h.latin)}</span><strong>${e(h.name)}</strong><small>${e(h.values)}</small></button>`).join("");
+ const h=houseById[selectedHouse];
+ $("#allHouses").hidden=!h;
+ $("#houseDetail").hidden=!h;
+ if(h){$("#houseDetail").style.setProperty("--house-color",h.accent);$("#houseDetail").innerHTML=`<img src="./${h.image}" alt=""><div><p class="eyebrow">${e(h.latin)} · ${e(h.animal)}</p><h2>${e(h.name)}</h2><p>${e(h.description)}</p></div>`;}
+}
+function switchView(view, {id, house, navigating=true}={}) {
+ if (!["archive","faculty","students","relationships","documents"].includes(view)) return;
+ const changed=currentView!==view;
+ currentView=view;
+ const record=["faculty","students"].includes(view);
+ $("#archiveView").hidden=view!=="archive";
+ $("#facultyView").hidden=!record;
+ for(const v of ["relationships","documents"]) $("#"+v+"View").hidden=v!==view;
+ $("#houseSection").hidden=view!=="students";
+ $("#gradeFilterWrap").hidden=view!=="students";
+ $("#typeFilter").parentElement.hidden=view==="students";
+ $("#affiliationFilter").parentElement.hidden=view==="students";
+ $("#archiveTitle").textContent=({archive:"Archivum Aeternae",faculty:"Codex Magistrorum",students:"Codex Discipulorum",relationships:"Constellatio",documents:"Litterae Aeternae"})[view];
+ $(".archive-subtitle").textContent=({archive:"에테르나 마법학교 통합 기록보관소",faculty:"교원 기록부",students:"학생 기록부 · 네 기숙사의 학적 기록",relationships:"인물 관계도",documents:"입학 허가서 및 열람증"})[view];
+ document.body.dataset.archiveView=view;
+ if (changed && navigating) {$("#toast").classList.remove("visible");window.scrollTo(0,0);audio.play("open");}
+ if(record){
+   if(changed || id&&characters[id] || house)resetFilters();
+   if(house&&houseById[house])selectedHouse=house;
+   renderFilters();renderHouses();renderCards();
+   if(id&&characters[id]&&meta(id).type===(view==="students"?"student":"faculty")&&filteredIds().includes(id))selectCharacter(id,false);
+   else if(filteredIds().length)selectCharacter(filteredIds().includes(currentId)?currentId:filteredIds()[0],false);
+ }
+ $$( ".main-nav [data-view]").forEach(b=>{if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+ syncClearance(); updateHash();
+}
+function updateHash(){
+ const hash=currentView==="faculty"?"faculty/"+currentId:currentView==="students"?(filteredIds().length?"students/"+currentId:(selectedHouse==="all"?"students":"students/house/"+selectedHouse)):currentView;
+ history.replaceState(null,"","#"+hash);
 }
 function discover(key, message) {
   if (explored[key]) return;
   explored[key] = true;
   storage.set("aeterna_exploration", JSON.stringify(explored));
   toast("숨겨진 열람 표식 발견 · " + message);
-  audio.play("seal");
+  audio.play("discover");
   particles.burst();
 }
 function updateDiscoveries() {
@@ -269,7 +351,7 @@ function updateDiscoveries() {
     Object.keys(explored).filter((k) => k === "rune" || k.startsWith("read-"))
       .length +
     " / " +
-    (ids.length + 1);
+    (ids.filter(id=>!characters[id].pending).length + 1);
 }
 function showHiddenRecord() {
   discover("rune", "여백의 룬이 응답했습니다.");
@@ -281,7 +363,7 @@ function showHiddenRecord() {
     dialog.setAttribute("aria-label", "숨겨진 기록의 여백");
     dialog.className = "ornate-dialog";
     dialog.innerHTML =
-      '<button class="dialog-close" aria-label="숨겨진 기록 닫기">×</button><p class="eyebrow">MARGINALIA · DISCOVERED</p><h2>기록의 여백</h2><p>여백의 룬과 각 인물의 네 상세 탭에서 열람 표식을 발견할 수 있습니다.</p><div id="discoveredRecords"></div><p class="source-note">추가 사건 및 금기 마법 기록: 미등록. 설정 자료가 제공되면 이 자리에 연결됩니다.</p>';
+      '<button class="dialog-close" aria-label="숨겨진 기록 닫기">×</button><p class="eyebrow">MARGINALIA · DISCOVERED</p><h2>기록의 여백</h2><p>여백의 룬과 각 인물의 상세 탭에서 열람 표식을 발견할 수 있습니다.</p><div id="discoveredRecords"></div><p class="source-note">추가 사건 및 금기 마법 기록: 미등록.</p>';
     document.body.append(dialog);
     dialog.querySelector("button").onclick = () => dialog.close();
     dialog.addEventListener("close", () =>
@@ -296,13 +378,19 @@ function showHiddenRecord() {
           `<div class="dialogue-entry"><small>${e(characters[id].koreanName)} · 기록 대조 완료</small><p>${e(characters[id].quote)}</p></div>`,
       )
       .join("") ||
-    '<p class="muted">아직 대조가 완료된 교원 기록이 없습니다.</p>';
+    '<p class="muted">아직 대조가 완료된 기록이 없습니다.</p>';
   openDialog(dialog);
 }
 
+$("#houseCards").addEventListener("click",ev=>{
+ const b=ev.target.closest("[data-house]");if(!b)return;
+ selectedHouse=b.dataset.house; grade=affiliation="all";query="";renderFilters();renderHouses();renderCards();syncClearance();updateHash();audio.play("cast");
+});
+$("#allHouses").addEventListener("click",()=>{resetFilters();renderHouses();renderCards();syncClearance();updateHash();audio.play("page");});
+$("#gradeFilter").addEventListener("change",ev=>{grade=ev.target.value;renderCards();syncClearance();updateHash();});
 $("#characterCards").addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-character-id]");
-  if (b) selectCharacter(b.dataset.characterId);
+  if (b) {selectCharacter(b.dataset.characterId); if(innerWidth<650)$("#profile").scrollIntoView({behavior:effects.enabled?"smooth":"instant",block:"start"});}
 });
 $("#typeFilter").addEventListener("change", (ev) => {
   type = ev.target.value;
@@ -317,12 +405,7 @@ $("#characterSearch").addEventListener("input", (ev) => {
   renderCards();
 });
 $("#resetFilters").addEventListener("click", () => {
-  type = affiliation = "all";
-  query = "";
-  $("#typeFilter").value = "all";
-  $("#affiliationFilter").value = "all";
-  $("#characterSearch").value = "";
-  renderCards();
+  resetFilters();renderHouses();renderCards();syncClearance();updateHash();
 });
 $("#detailTabs").addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-tab]");
@@ -369,6 +452,13 @@ document.addEventListener("click", (ev) => {
     }
   }
   if (ev.target.closest("[data-unlock]")) toggleClearance();
+  if(ev.target.closest("[data-deep-unlock]")&&studentUnlocked.has(currentId)&&characters[currentId].deepSecretId){
+    if(deepUnlocked.has(currentId))deepUnlocked.delete(currentId);else deepUnlocked.add(currentId);
+    renderDetail();audio.play("seal");particles.burst(13);
+    $("#deepRecord")?.scrollIntoView({behavior:effects.enabled?"smooth":"instant",block:"start"});
+    $("[data-deep-unlock]")?.focus({preventScroll:true});
+  }
+  if (ev.target.closest("[data-student-secret]")) setTab(characters[currentId].subTabs.indexOf("심층 기밀"));
   const choice = ev.target.closest("[data-dialogue]");
   if (choice) {
     dialogues.choose(
@@ -378,10 +468,13 @@ document.addEventListener("click", (ev) => {
     );
     audio.play("page");
   }
-  const view = ev.target.closest("[data-view]");
+  const view = ev.target.closest("button[data-view]");
   if (view) switchView(view.dataset.view);
 });
 let lastSolarSound = 0;
+const savedFx=Number(storage.get("aeterna_sfx_volume",35)),savedMusic=Number(storage.get("aeterna_music_volume",30));
+$("#volume").value=String(savedFx);$("#volumeValue").textContent=savedFx+"%";audio.setVolume(savedFx/100);
+$("#musicVolume").value=String(savedMusic);$("#musicVolumeValue").textContent=savedMusic+"%";audio.setMusicVolume(savedMusic/100);
 document.addEventListener("input", (ev) => {
   if (ev.target.matches("[data-solar]")) {
     simulators.updateSolar(ev.target.value);
@@ -395,36 +488,50 @@ $("#clearanceButton").addEventListener("click", toggleClearance);
 $("#hiddenRune").addEventListener("click", showHiddenRecord);
 $(".brand").addEventListener("click", (ev) => {
   ev.preventDefault();
-  switchView("faculty");
+  switchView("archive");
 });
 for (const id of ["settingsButton", "footerSettings"])
   $("#" + id).addEventListener("click", () => openDialog($("#settingsDialog")));
-async function updateAudio() {
-  const ok = await audio.enable({
-    effects: $("#soundEnabled").checked,
-    music: $("#musicEnabled").checked,
-  });
-  if (!ok) {
-    $("#soundEnabled").checked = $("#musicEnabled").checked = false;
-    toast("이 환경에서 오디오를 활성화하지 못했습니다.");
-  }
-  $("#audioIcon").textContent = audio.effects || audio.music ? "♫" : "♩";
-  $("#settingsButton").setAttribute(
-    "aria-label",
-    "열람 환경 설정 · 소리 " + (audio.effects || audio.music ? "켜짐" : "꺼짐"),
-  );
-  $("#settingsButton").classList.toggle(
-    "audio-on",
-    audio.effects || audio.music,
-  );
-  audio.play("select");
+// BGM defaults on after the first visitor gesture; independent persistent switches.
+let audioActivated=false;
+$("#soundEnabled").checked=storage.get("aeterna_sfx_enabled","off")==="on";
+$("#musicEnabled").checked=storage.get("aeterna_bgm_enabled","on")==="on";
+function audioLabels(){
+  const s=$("#soundEnabled").checked,m=$("#musicEnabled").checked;
+  $("#introSound").textContent=s?"효과음 끄기":"효과음 켜기";$("#introSound").setAttribute("aria-pressed",s);
+  $("#introMusic").textContent=m?"배경음악 끄기":"배경음악 켜기";$("#introMusic").setAttribute("aria-pressed",m);
+  $("#audioIcon").textContent=audio.music?"♫":audio.effects?"♩":"♩";
+  $("#settingsButton").setAttribute("aria-label","열람 환경 설정 · 배경음악 "+(m?"켜짐":"꺼짐")+" · 효과음 "+(s?"켜짐":"꺼짐"));
+  $("#settingsButton").classList.toggle("audio-on",audio.effects||audio.music);
 }
-$("#soundEnabled").addEventListener("change", updateAudio);
-$("#musicEnabled").addEventListener("change", updateAudio);
+audioLabels();
+async function updateAudio({save=true,feedback=true}={}){
+  audioActivated=true;
+  const s=$("#soundEnabled").checked,m=$("#musicEnabled").checked;
+  if(save){storage.set("aeterna_sfx_enabled",s?"on":"off");storage.set("aeterna_bgm_enabled",m?"on":"off");}
+  audioLabels();
+  const ok=await audio.enable({effects:s,music:m});
+  // Ignore obsolete completions when a control was toggled while loading.
+  if(s!==$("#soundEnabled").checked||m!==$("#musicEnabled").checked)return;
+  if(!ok){$("#soundEnabled").checked=$("#musicEnabled").checked=false;toast("오디오를 활성화하지 못했습니다.");}
+  else if(m&&audio.musicError){$("#musicEnabled").checked=false;toast("배경음악을 불러오지 못했습니다. 다시 시도해 주세요.");}
+  audioLabels();if(feedback)audio.play("select");
+}
+function activateFromGesture(ev){
+  if(audioActivated||!ev.isTrusted||ev.target.closest?.("#introSound,#introMusic,#soundEnabled,#musicEnabled"))return;
+  updateAudio({save:false,feedback:false});
+}
+document.addEventListener("click",activateFromGesture,true);
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" ")activateFromGesture(ev);},true);
+$("#soundEnabled").addEventListener("change",()=>updateAudio());
+$("#musicEnabled").addEventListener("change",()=>updateAudio());
 $("#volume").addEventListener("input", (ev) => {
-  audio.setVolume(Number(ev.target.value) / 100);
-  $("#volumeValue").textContent = ev.target.value + "%";
+ audio.setVolume(Number(ev.target.value)/100);storage.set("aeterna_sfx_volume",ev.target.value);$("#volumeValue").textContent=ev.target.value+"%";
 });
+$("#musicVolume").addEventListener("input",ev=>{audio.setMusicVolume(Number(ev.target.value)/100);storage.set("aeterna_music_volume",ev.target.value);$("#musicVolumeValue").textContent=ev.target.value+"%";});
+$("#introSound").addEventListener("click",()=>{$("#soundEnabled").checked=!$("#soundEnabled").checked;updateAudio();});
+$("#introMusic").addEventListener("click",()=>{$("#musicEnabled").checked=!$("#musicEnabled").checked;updateAudio();});
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("close",()=>audio.play("close")));
 $("#motionEnabled").addEventListener("change", (ev) =>
   effects.setMotion(ev.target.checked),
 );
@@ -432,7 +539,7 @@ $("#portraitZoom").addEventListener("click", () => {
   $("#zoomImage").src = $("#portrait").currentSrc;
   $("#zoomImage").alt = characters[currentId].koreanName + " 전체 초상화";
   $("#zoomCaption").textContent =
-    characters[currentId].koreanName + " · 원본 이미지 전체 보기";
+    characters[currentId].koreanName + " · 초상화";
   openDialog($("#portraitDialog"));
 });
 $("#portraitSettings").addEventListener("click", () => {
@@ -477,7 +584,7 @@ $("#portraitFile").addEventListener("change", async (ev) => {
     storage.set("aeterna_custom_portrait", "on");
     updatePortrait();
     $("#portraitStatus").textContent =
-      "선택한 이미지가 이 브라우저에 저장되었습니다. 원본은 변경되지 않았습니다.";
+      "개인 초상화가 등록되었습니다.";
   } catch {
     $("#portraitStatus").textContent =
       "이미지를 읽거나 저장하지 못했습니다. 더 작은 파일을 선택해 주세요.";
@@ -487,38 +594,19 @@ $("#resetPortrait").addEventListener("click", () => {
   storage.remove("aeterna_fixed_portrait_v2_" + currentId);
   updatePortrait();
   $("#portraitStatus").textContent =
-    "개인 초상화를 삭제하고 공식 원본으로 복구했습니다.";
+    "공식 초상화로 복구했습니다.";
 });
-initRelationships($("#relationships"), characters, catalog, (id) => {
-  type = affiliation = "all";
-  query = "";
-  $("#typeFilter").value = $("#affiliationFilter").value = "all";
-  $("#characterSearch").value = "";
-  renderCards();
-  selectCharacter(id);
-  switchView("faculty");
-  $("#profile").scrollIntoView({
-    behavior: effects.enabled ? "smooth" : "instant",
-  });
+initRelationships($("#relationships"),characters,catalog,id=>{
+ switchView(isStudent(id)?"students":"faculty",{id});
+ $("#profile").scrollIntoView({behavior:effects.enabled?"smooth":"instant"});
 });
 initDocuments($("#documents"));
-const initialHash = location.hash.slice(1),
-  [initialView, initialId] = initialHash.split("/");
-renderCards();
-selectCharacter(characters[initialId] ? initialId : ids[0], false);
-switchView(
-  ["relationships", "documents"].includes(initialView)
-    ? initialView
-    : "faculty",
-);
-updateDiscoveries();
-effects.initBook();
-window.addEventListener("hashchange", () => {
-  const [v, id] = location.hash.slice(1).split("/");
-  if (v === "faculty" && characters[id] && id !== currentId)
-    selectCharacter(id);
-  if (["faculty", "relationships", "documents"].includes(v)) switchView(v);
-});
+function fromHash(){
+ const [v,id,house]=location.hash.slice(1).split("/");
+ switchView(["archive","faculty","students","relationships","documents"].includes(v)?v:"archive",{id,house:id==="house"?house:null,navigating:false});
+}
+fromHash();updateDiscoveries();effects.initBook();
+window.addEventListener("hashchange",fromHash);
 // 개발용 검증에서 읽을 수 있는 제한된 상태. 개인정보나 외부 API를 사용하지 않습니다.
 window.Aeterna = {
   getState: () => ({
@@ -530,6 +618,9 @@ window.Aeterna = {
     audio: {
       effects: audio.effects,
       music: audio.music,
+      musicPlaying: !!audio.musicSource,
+      musicDuration: audio.musicBuffer?.duration || 0,
+      musicStartedAt: audio.musicStartedAt ?? null,
       context: audio.context?.state || "uninitialized",
     },
     simulation: { ...simulators.state },

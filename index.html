@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#090e17" />
     <meta
       name="description"
-      content="에테르나 마법학교 교원 통합 기록보관소. 세 교수의 기록과 고유 마법, 아티팩트를 열람하세요."
+      content="에테르나 마법학교 통합 기록보관소. 교원과 학생의 기록, 네 기숙사와 인물 관계를 열람하세요."
     />
-    <title>Codex Magistrorum — 에테르나 마법학교 기록보관소</title>
+    <title>Archivum Aeternae — 에테르나 마법학교 기록보관소</title>
     <link rel="icon" type="image/svg+xml" href="./assets/icons/crest.svg" />
     <link
       rel="preload"
@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="./css/themes.css" />
     <link rel="stylesheet" href="./css/animations.css" />
     <link rel="stylesheet" href="./css/responsive.css" />
+    <link rel="stylesheet" href="./css/archivum.css" />
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
@@ -48,7 +49,7 @@
       >
         <span class="book-back"></span><span class="book-pages"></span
         ><span class="book-leaf leaf-one"
-          ><span>Codex Magistrorum<br />✧<br />Aeterna</span></span
+          ><span>Archivum Aeternae<br />✧<br />Aeterna</span></span
         ><span class="book-leaf leaf-two"></span
         ><span class="book-cover"
           ><span class="book-spine"></span
@@ -62,30 +63,30 @@
             ><img src="./assets/icons/crest.svg" alt="" /><i
               class="cover-jewel"
             ></i></span
-          ><span class="book-title">Codex<br />Magistrorum</span
-          ><span class="book-korean">교원 통합 기록보관소</span
-          ><span class="book-edition">FACULTY RECORDS · AETERNA</span></span
+          ><span class="book-title">Archivum<br />Aeternae</span
+          ><span class="book-korean">통합 기록보관소</span
+          ><span class="book-edition">THE CELESTIAL ARCHIVE · AETERNA</span></span
         ><span class="book-clasp"></span>
       </button>
       <p class="intro-hint">표지의 봉인을 눌러 마도서를 펼치세요</p>
       <div class="intro-controls">
-        <button id="skipIntro" class="text-button">인트로 생략</button
+        <button id="introMusic" class="text-button" aria-pressed="true">배경음악 끄기</button><button id="introSound" class="text-button" aria-pressed="false">효과음 켜기</button><button id="skipIntro" class="text-button">인트로 생략</button
         ><label
           ><input type="checkbox" id="skipNext" /> 다음 방문부터 바로
           열람</label
         >
       </div>
-      <span class="intro-footnote">에테르나 마법학교 · 교원 기록 열람</span>
+      <span class="intro-footnote">에테르나 마법학교 · 기록 열람</span>
     </section>
     <div id="archive" inert>
       <header class="masthead">
-        <a class="brand" href="#faculty" aria-label="에테르나 교원 기록"
+        <a class="brand" href="#archive" aria-label="에테르나 통합 기록보관소"
           ><img src="./assets/icons/crest.svg" alt="에테르나 천체 문장" /><span
             ><strong>AETERNA</strong><small>에테르나 마법학교</small></span
           ></a
         >
         <nav class="main-nav" aria-label="주요 콘텐츠">
-          <button data-view="faculty" aria-current="page">교원 기록</button
+          <button data-view="archive" aria-current="page">목차</button><button data-view="faculty">교원 기록</button><button data-view="students">학생 기록</button
           ><button data-view="relationships">인물 관계도</button
           ><button data-view="documents">입학 · 열람증</button>
         </nav>
@@ -93,8 +94,8 @@
           <button
             id="settingsButton"
             class="icon-button"
-            aria-label="효과음 및 시각 효과 설정"
-            title="효과음 및 시각 효과 설정"
+            aria-label="열람 환경 설정"
+            title="열람 환경 설정"
           >
             <span id="audioIcon">♫</span></button
           ><button id="closeBook" class="close-book">
@@ -105,9 +106,9 @@
       <main id="main" tabindex="-1">
         <section class="archive-heading">
           <div class="heading-star" aria-hidden="true">✦</div>
-          <p class="eyebrow">THE FACULTY ARCHIVES OF AETERNA</p>
-          <h1>Codex Magistrorum</h1>
-          <p class="archive-subtitle">에테르나 마법학교 교원 통합 기록보관소</p>
+          <p class="eyebrow">THE CELESTIAL ARCHIVE OF AETERNA</p>
+          <h1 id="archiveTitle">Archivum Aeternae</h1>
+          <p class="archive-subtitle">에테르나 마법학교 통합 기록보관소</p>
           <div class="heading-rule">
             <span></span><i aria-hidden="true">◇</i><span></span>
           </div>
@@ -124,12 +125,32 @@
             </button>
           </div>
         </section>
-        <section id="facultyView" class="view-section" aria-label="교원 기록">
+        <section id="archiveView" class="view-section archive-index" aria-label="통합 기록 목차">
+            <div class="index-codices">
+              <button class="codex-tile faculty-codex" data-view="faculty">
+                <span class="codex-illustration"><img src="./assets/icons/crest.svg" alt=""><span class="codex-orbit"></span></span>
+                <span class="codex-latin">Codex Magistrorum</span><strong>교원 기록부</strong>
+                <span class="codex-description">교수진과 그들의 고유 마법, 연구와 내면의 기록.</span><span class="codex-open">기록 열람 <span aria-hidden="true">→</span></span>
+              </button>
+              <button class="codex-tile student-codex" data-view="students">
+                <span class="codex-illustration house-wheel"><img src="./assets/images/houses/corvus.png" alt=""><img src="./assets/images/houses/leonis.png" alt=""><img src="./assets/images/houses/serpens.png" alt=""><img src="./assets/images/houses/fidelis.png" alt=""></span>
+                <span class="codex-latin">Codex Discipulorum</span><strong>학생 기록부</strong>
+                <span class="codex-description">네 기숙사에 속한 학생들의 학적 기록과 이야기.</span><span class="codex-open">기록 열람 <span aria-hidden="true">→</span></span>
+              </button>
+            </div>
+            <div class="index-other"><button data-view="relationships">✧ 인물 관계도</button><button data-view="documents">◇ 입학 허가서 · 열람증</button></div>
+          </section>
+          <section id="facultyView" class="view-section" aria-label="교원 기록">
+          <section id="houseSection" class="house-section" hidden>
+            <div class="house-grid" id="houseCards" aria-label="기숙사 선택"></div>
+            <div id="houseDetail" class="house-detail" hidden></div>
+            <button id="allHouses" class="outline-button">전체 학생 기록</button>
+          </section>
           <div class="catalog-toolbar">
             <label class="filter-label"
               ><span>기록 분류</span
               ><select id="typeFilter" aria-label="캐릭터 유형"></select></label
-            ><label class="filter-label affiliation"
+            ><label class="filter-label" id="gradeFilterWrap" hidden><span>학년</span><select id="gradeFilter" aria-label="학년"><option value="all">전체 학년</option><option value="5">5학년</option><option value="6">6학년</option></select></label><label class="filter-label affiliation"
               ><select id="affiliationFilter" aria-label="소속"></select></label
             ><label class="search-field"
               ><span aria-hidden="true">⌕</span
@@ -193,14 +214,14 @@
               <div class="portrait-tools">
                 <span>공식 초상화</span
                 ><button id="portraitSettings" class="text-button">
-                  내 브라우저 초상화 설정
+                  개인 초상화 설정
                 </button>
               </div>
             </aside>
             <div class="record-column">
               <header class="profile-heading">
                 <div class="profile-topline">
-                  <span class="eyebrow">AETERNA · FACULTY DOSSIER</span
+                  <span class="eyebrow" id="dossierLabel">AETERNA · FACULTY DOSSIER</span
                   ><span id="recordStamp">교원 기록</span>
                 </div>
                 <p id="englishName" class="english-name"></p>
@@ -257,7 +278,7 @@
           <div class="section-title">
             <p class="eyebrow">YOUR PLACE IN THE ARCHIVE</p>
             <h2 id="documentsTitle">당신의 이름을 기록하세요</h2>
-            <p>에테르나의 방문을 기념하는 입학 허가서와 기록보관소 열람증.</p>
+            <p>입학 허가서와 기록보관소 열람증을 발급받으세요.</p>
           </div>
           <div id="documents"></div>
         </section>
@@ -268,7 +289,7 @@
           <span>AETERNA</span>
           <p>마법은 기록되고, 기록은 별이 됩니다.</p>
         </div>
-        <span>Codex Magistrorum · 창작 세계관 아카이브</span
+        <span>Archivum Aeternae</span
         ><button id="footerSettings" class="text-button">열람 환경 설정</button>
       </footer>
     </div>
@@ -280,25 +301,22 @@
       <button class="dialog-close" data-close aria-label="설정 닫기">×</button>
       <p class="eyebrow">READING PREFERENCES</p>
       <h2 id="settingsTitle">열람 환경 설정</h2>
-      <p class="muted">소리는 직접 켰을 때만 재생됩니다.</p>
+      <p class="muted">배경음악과 효과음은 각각 조절할 수 있습니다.</p>
       <label class="setting-row"
         ><span>효과음</span
         ><input id="soundEnabled" type="checkbox" role="switch" /></label
       ><label class="setting-row"
-        ><span>합성 앰비언트 BGM</span
+        ><span>배경음악</span
         ><input id="musicEnabled" type="checkbox" role="switch" /></label
       ><label class="setting-volume" for="volume"
-        >음량 <output id="volumeValue">35%</output
+        >효과음 음량 <output id="volumeValue">35%</output
         ><input id="volume" type="range" min="0" max="100" value="35" /></label
-      ><label class="setting-row"
+      ><label class="setting-volume" for="musicVolume">배경음악 음량 <output id="musicVolumeValue">30%</output><input id="musicVolume" type="range" min="0" max="100" value="30"></label><label class="setting-row"
         ><span>시각 효과 및 애니메이션</span
         ><input id="motionEnabled" type="checkbox" role="switch" checked
       /></label>
       <p id="motionNotice" class="muted small"></p>
-      <p class="muted small">
-        오디오는 오리지널 Web Audio 합성음입니다. 시스템의 동작 줄이기 설정도
-        존중합니다.
-      </p>
+
     </dialog>
     <dialog
       id="portraitDialog"
@@ -319,11 +337,8 @@
         ×
       </button>
       <p class="eyebrow">PERSONAL PORTRAIT</p>
-      <h2 id="customPortraitTitle">내 브라우저 초상화</h2>
-      <p>
-        기본은 배포된 공식 원본입니다. 선택한 파일은 이 브라우저에만 저장되며
-        원본 파일을 바꾸지 않습니다.
-      </p>
+      <h2 id="customPortraitTitle">개인 초상화</h2>
+
       <label class="setting-row"
         ><span>저장한 개인 초상화 사용</span
         ><input

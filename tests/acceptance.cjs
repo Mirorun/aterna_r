@@ -20,7 +20,7 @@ async function check(name, fn) {
     console.log("FAIL", name, err.message);
   }
 }
-const launch = { headless: true };
+const launch = { headless: true, args:["--no-sandbox","--disable-gpu","--no-zygote"] };
 if (process.env.BROWSER_EXECUTABLE)
   launch.executablePath = process.env.BROWSER_EXECUTABLE;
 (async () => {
@@ -64,6 +64,9 @@ if (process.env.BROWSER_EXECUTABLE)
       assert.deepEqual((await state()).audio, {
         effects: false,
         music: false,
+        musicPlaying: false,
+        musicDuration: 0,
+        musicStartedAt: null,
         context: "uninitialized",
       });
     });
@@ -82,13 +85,14 @@ if (process.env.BROWSER_EXECUTABLE)
       await p.waitForTimeout(750);
       assert.equal(await p.locator("#archive").evaluate((e) => e.inert), false);
     });
+    await p.locator(".main-nav [data-view=faculty]").click();
     await check("원문 데이터 3명 전체 일치", async () => {
       const actual = await p.evaluate(async () => {
         return (await import("./js/characters.js")).characters;
       });
       const original = JSON.parse(
         fs.readFileSync(
-          path.join(root, "docs/original-characters.json"),
+          path.join(root, "docs/deployed-characters-baseline.json"),
           "utf8",
         ),
       );
@@ -96,7 +100,7 @@ if (process.env.BROWSER_EXECUTABLE)
       assert.equal(Object.keys(actual).length, 3);
     });
     const data = JSON.parse(
-      fs.readFileSync(path.join(root, "docs/original-characters.json"), "utf8"),
+      fs.readFileSync(path.join(root, "docs/deployed-characters-baseline.json"), "utf8"),
     );
     for (const [id, c] of Object.entries(data)) {
       await check(
@@ -293,9 +297,9 @@ if (process.env.BROWSER_EXECUTABLE)
         assert.equal(await p.locator("[data-character-id]").count(), count);
       }
       await p.locator("#resetFilters").click();
-      assert.equal(await p.locator("[data-character-id]").count(), 3);
+      assert.equal(await p.locator("[data-character-id]").count(), 6);
     });
-    await check("학생·어둠·기타 분류 미등록과 소속 필터", async () => {
+    await check("교원 기록부의 다른 유형 제외 및 소속 필터", async () => {
       for (const type of ["student", "dark", "other"]) {
         await p.locator("#typeFilter").selectOption(type);
         assert.ok(await p.locator("#emptyCatalog").isVisible());
@@ -303,11 +307,11 @@ if (process.env.BROWSER_EXECUTABLE)
       }
       await p.locator("#resetFilters").click();
       await p.locator("#affiliationFilter").selectOption("에테르나");
-      assert.equal(await p.locator("[data-character-id]").count(), 3);
+      assert.equal(await p.locator("[data-character-id]").count(), 6);
     });
     await check("관계도 노드·관계선 설명·개별 필터·상세 이동", async () => {
-      await p.locator("[data-view=relationships]").click();
-      assert.equal(await p.locator("[data-node]").count(), 3);
+      await p.locator(".main-nav [data-view=relationships]").click();
+      assert.equal(await p.locator("[data-node]").count(), 9);
       for (const id of Object.keys(data)) {
         await p.locator(`[data-node="${id}"]`).click();
         assert.ok(
@@ -316,6 +320,7 @@ if (process.env.BROWSER_EXECUTABLE)
           ),
         );
       }
+      await p.locator("#relationFilter").selectOption("all");
       for (const edge of await p.locator("[data-relation]").all()) {
         await edge.click();
         assert.ok(
@@ -330,7 +335,7 @@ if (process.env.BROWSER_EXECUTABLE)
       assert.equal((await state()).character, "noe");
     });
     await check("입학 허가서·열람증 생성 및 이름 이스케이프", async () => {
-      await p.locator("[data-view=documents]").click();
+      await p.locator(".main-nav [data-view=documents]").click();
       for (const [type, title] of [
         ["admission", "입학 허가서"],
         ["reader", "기록보관소 열람증"],
@@ -376,7 +381,7 @@ if (process.env.BROWSER_EXECUTABLE)
       await p.emulateMedia({ media: "screen" });
     });
     await check("숨겨진 룬과 교원 탐색 표식", async () => {
-      await p.locator("[data-view=faculty]").click();
+      await p.locator(".main-nav [data-view=faculty]").click();
       await p.locator("#hiddenRune").click();
       assert.ok(await p.locator("#hiddenRecordsDialog").isVisible());
       assert.ok(
@@ -483,7 +488,7 @@ if (process.env.BROWSER_EXECUTABLE)
         `${w}×${h} 레이아웃·가로 스크롤·모바일 주요 조작`,
         async () => {
           await p.setViewportSize({ width: w, height: h });
-          await p.locator("[data-view=faculty]").click();
+          await p.locator(".main-nav [data-view=faculty]").click();
           await choose("noe");
           await clickTab(0);
           await p.evaluate(() => scrollTo(0, 0));
@@ -499,7 +504,7 @@ if (process.env.BROWSER_EXECUTABLE)
             fullPage: true,
           });
           await p.screenshot({ path: path.join(out, `viewport-${w}.png`) });
-          await p.locator("[data-view=relationships]").click();
+          await p.locator(".main-nav [data-view=relationships]").click();
           await p.locator("[data-node=eris]").click();
           assert.ok(
             (await p.locator("#relationDetail").textContent()).includes(
@@ -518,7 +523,7 @@ if (process.env.BROWSER_EXECUTABLE)
               path: path.join(out, "relationships-mobile.png"),
               fullPage: true,
             });
-          await p.locator("[data-view=documents]").click();
+          await p.locator(".main-nav [data-view=documents]").click();
           assert.equal(
             await p.evaluate(
               () => document.documentElement.scrollWidth <= innerWidth,
@@ -531,7 +536,7 @@ if (process.env.BROWSER_EXECUTABLE)
               path: path.join(out, "documents-desktop.png"),
               fullPage: true,
             });
-          await p.locator("[data-view=faculty]").click();
+          await p.locator(".main-nav [data-view=faculty]").click();
           await choose("eris");
           await clickTab(1);
           await p.locator("#simSolar").evaluate((el) => {
@@ -584,6 +589,7 @@ if (process.env.BROWSER_EXECUTABLE)
           await page.locator("#archive").evaluate((el) => el.inert),
           false,
         );
+        await page.locator(".main-nav [data-view=faculty]").tap();
         await page.locator("[data-character-id=luciano]").tap();
         await page.locator("#relicWidget [data-action=monocle]").first().tap();
         assert.equal(
@@ -613,7 +619,7 @@ if (process.env.BROWSER_EXECUTABLE)
             () => window.Aeterna.getState().simulation.solar > 80,
           ),
         );
-        await page.locator("[data-view=relationships]").tap();
+        await page.locator(".main-nav [data-view=relationships]").tap();
         await page.locator("[data-node=noe]").tap();
         assert.ok(
           (await page.locator("#relationDetail").textContent()).includes(
@@ -645,6 +651,7 @@ if (process.env.BROWSER_EXECUTABLE)
       page.on("pageerror", (e) => pageErrors.push(e.message));
       await page.goto(url);
       await page.locator("#skipIntro").click();
+      await page.locator(".main-nav [data-view=faculty]").click();
       await page.waitForFunction(() => {
         const i = document.querySelector("#portrait");
         return (
@@ -658,7 +665,7 @@ if (process.env.BROWSER_EXECUTABLE)
     });
     await check("루트 경로와 /Aterna/ 경로 모두 상대 모듈 실행", async () => {
       const page = await context.newPage();
-      await page.goto(url.replace("/Aterna/", "/"));
+      await page.goto(url.replace("/Aterna/", "/")+"#faculty/noe");
       await page.waitForFunction(() => window.Aeterna);
       assert.equal(
         await page.locator("#koreanName").textContent(),
@@ -674,7 +681,7 @@ if (process.env.BROWSER_EXECUTABLE)
       date: new Date().toISOString(),
       browser: "Chrome via Playwright",
       imageStrategy:
-        "Official image request URLs fulfilled with identical local originals; real network verification in separate report",
+        "All images served from project-local originals; no external image request required",
       passed: results.filter((r) => r.status === "pass").length,
       failed: results.filter((r) => r.status === "fail").length,
       results,

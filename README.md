@@ -1,3 +1,34 @@
+# Archivum Aeternae — 에테르나 통합 기록보관소
+
+교원 및 학생 기록부, 네 기숙사, 천체도 인물 관계, 입학 허가서와 열람증을 갖춘 정적 웹사이트입니다.
+
+- 기존 운영 주소: https://mirorun.github.io/aterna_r/
+- 로컬 미리보기: Windows의 `START_PREVIEW.bat` 또는 `node tools/preview.cjs`
+- 상세 유지보수 안내: [RENEWAL-GUIDE.md](docs/RENEWAL-GUIDE.md)
+- 최신 검증: [ARCHIVUM-RELEASE.md](docs/ARCHIVUM-RELEASE.md)
+
+## 기록 추가 및 수정
+- 교원 원문: `js/characters.js`, 추가 교원: `js/new-faculty.js`
+- 학생 원문: `js/students.js`, 열람용 기록: `js/student-summaries.js`
+- 기숙사: `js/houses.js`, 관계: `js/relationships.js`
+- 봉인 기록: `js/confidential.js`. 봉인 연출은 실제 보안이 아니므로 공개할 수 없는 내용을 배포용 코드에 포함하지 마세요.
+- 초상화, 기숙사 문장 및 배경음악은 `assets/`의 로컬 리소스로 관리합니다.
+
+## 배포
+기존 Pages 설정과 Git 이력을 유지하고, 정적 파일을 main의 기존 게시 위치에 반영합니다. 서버 프레임워크나 별도의 빌드가 필요하지 않습니다.
+
+아래는 이전 버전의 문서로, 과거의 구현 및 검증 이력을 보존하기 위해 남겨 두었습니다.
+
+---
+
+# Archivum Aeternae — 리뉴얼 검토본 (2026-12-23)
+
+**실행·변경사항·캐릭터 등록 방법:** [새 검토본 안내](docs/RENEWAL-GUIDE.md) · [검증 결과](docs/RENEWAL-TEST-REPORT.md).
+
+원본 사이트는 수정하거나 배포하지 않았습니다. 아래는 이전 버전의 문서이며, 이번 변경의 정확한 내용은 위 안내를 확인하세요.
+
+---
+
 # Aeterna — Codex Magistrorum
 
 에테르나 마법학교 교원 통합 기록보관소의 정적 웹사이트 리뉴얼입니다. 가죽 마도서, 달빛 도서관, 금박 천체 문장과 인물별 마법 효과로 기록 열람 경험을 구성했습니다.

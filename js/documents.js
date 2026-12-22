@@ -1,24 +1,24 @@
 import { $, escapeHTML as e, toast } from "./utils.js";
-// 입학 규정·배정 기준을 만들지 않는 창작 세계관 기념 문서입니다. 이름은 저장/전송하지 않습니다.
+// 입학 규정·배정 기준을 만들지 않는 Archivum Aeternae입니다. 이름은 저장/전송하지 않습니다.
 const types = {
   admission: {
     title: "입학 허가서",
     latin: "LETTER OF ADMISSION",
-    copy: "이 이름을 에테르나 마법학교의 이야기 속에 기록합니다.\n마법과 배움으로 이어지는 여정에 오신 것을 환영합니다.",
+    copy: "이 이름을 에테르나 마법학교의 기록에 등재합니다.\n마법과 배움으로 이어지는 여정에 오신 것을 환영합니다.",
   },
   reader: {
     title: "기록보관소 열람증",
     latin: "ARCHIVE READER’S PASS",
-    copy: "이 이름으로 에테르나 교원 기록보관소를 열람합니다.\n마도서를 펼쳐, 기록 속에 남은 마법을 만나보세요.",
+    copy: "이 이름으로 에테르나 통합 기록보관소를 열람합니다.\n마도서를 펼쳐, 기록 속에 남은 마법을 만나보세요.",
   },
 };
 export function initDocuments(root) {
   let generated = null;
-  root.innerHTML = `<div class="document-layout"><form class="document-form panel" id="documentForm"><p class="eyebrow">A NAME, A NEW CHAPTER</p><label for="visitorName">문서에 기록할 이름</label><input id="visitorName" name="name" maxlength="24" placeholder="방문자 이름" autocomplete="off" required><label for="documentType">문서 종류</label><select id="documentType" name="type"><option value="admission">입학 허가서</option><option value="reader">기록보관소 열람증</option></select><button class="gold-button" type="submit">문서 생성</button><p>이름은 브라우저 안에서만 처리되며 서버 전송 및 저장을 하지 않습니다.</p><p>창작 세계관을 즐기기 위한 기념 문서입니다. 학칙이나 기숙사 배정은 포함하지 않습니다.</p></form><div class="document-preview" id="documentPreview"><div class="document-empty"><span class="eyebrow">YOUR RECORD AWAITS</span><p>이름을 입력하고 문서를 생성하세요.</p></div></div></div>`;
+  root.innerHTML = `<div class="document-layout"><form class="document-form panel" id="documentForm"><p class="eyebrow">A NAME, A NEW CHAPTER</p><label for="visitorName">문서에 기록할 이름</label><input id="visitorName" name="name" maxlength="24" placeholder="방문자 이름" autocomplete="off" required><label for="documentType">문서 종류</label><select id="documentType" name="type"><option value="admission">입학 허가서</option><option value="reader">기록보관소 열람증</option></select><button class="gold-button" type="submit">문서 생성</button></form><div class="document-preview" id="documentPreview"><div class="document-empty"><span class="eyebrow">YOUR RECORD AWAITS</span><p>이름을 입력하고 문서를 생성하세요.</p></div></div></div>`;
   const render = () => {
     const t = types[generated.type];
     $("#documentPreview", root).innerHTML =
-      `<article class="parchment" aria-label="생성된 ${t.title}"><img src="./assets/icons/crest.svg" alt="에테르나 천체 문장"><p class="eyebrow">AETERNA ACADEMY OF MAGIC</p><h3>${t.title}</h3><p class="document-latin">${t.latin}</p><p class="document-name">${e(generated.name)}</p><p class="document-copy">${t.copy.split("\n").map(e).join("<br>")}</p><div class="document-bottom"><div>에테르나 마법학교<br>${generated.date}<br>창작 세계관 기념 문서</div><span class="wax-seal" aria-label="장식용 밀랍 봉인">A</span></div></article><div class="document-buttons"><button id="downloadDocument" class="gold-button">PNG 이미지 저장</button><button id="printDocument" class="outline-button">문서 인쇄</button></div><p class="source-note">기념 문서의 환영 문구와 디자인은 이번 리뉴얼에서 작성한 검토용 창작 콘텐츠입니다.</p>`;
+      `<article class="parchment" aria-label="생성된 ${t.title}"><img src="./assets/icons/crest.svg" alt="에테르나 천체 문장"><p class="eyebrow">AETERNA ACADEMY OF MAGIC</p><h3>${t.title}</h3><p class="document-latin">${t.latin}</p><p class="document-name">${e(generated.name)}</p><p class="document-copy">${t.copy.split("\n").map(e).join("<br>")}</p><div class="document-bottom"><div>에테르나 마법학교<br>${generated.date}<br>Archivum Aeternae</div><span class="wax-seal" aria-label="장식용 밀랍 봉인">A</span></div></article><div class="document-buttons"><button id="downloadDocument" class="gold-button">PNG 이미지 저장</button><button id="printDocument" class="outline-button">문서 인쇄</button></div>`;
   };
   $("#documentForm", root).addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -56,7 +56,7 @@ export function initDocuments(root) {
       button.disabled = true;
       try {
         await downloadDocument(generated);
-        toast("기념 문서 PNG 이미지를 저장했습니다.");
+        toast("문서를 저장했습니다.");
       } catch {
         toast("이미지 저장에 실패했습니다. 문서 인쇄 기능을 이용해 주세요.");
       } finally {
@@ -129,7 +129,7 @@ async function downloadDocument(data) {
   c.fillStyle = "#805f38";
   c.font = '25px "Malgun Gothic",sans-serif';
   c.fillText(data.date, 800, 1635);
-  c.fillText("창작 세계관 기념 문서", 800, 1920);
+  c.fillText("Archivum Aeternae", 800, 1920);
   const seal = c.createRadialGradient(790, 1730, 5, 800, 1750, 75);
   seal.addColorStop(0, "#a85c4b");
   seal.addColorStop(1, "#672c2b");

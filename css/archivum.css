@@ -1,0 +1,94 @@
+/* Archivum: original layout and portraits retained; subdued antique gold and celestial motifs. */
+:root{--archive-gold:#c8ae78}
+body{background:#070b13}
+.library-scene{opacity:.7}
+.scene-wash{background:linear-gradient(180deg,#080c15a0 0,#0a1018a6 290px,#070c16e8 950px),radial-gradient(ellipse at 50% 26%,#a78b4620 0,transparent 58%,#03060bcc 100%)}
+.archive-heading{isolation:isolate}
+.archive-heading:before,.archive-heading:after{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(630px,90%);height:174px;transform:translate(-50%,-50%);border:1px solid #c5a66a1c;border-radius:50%;pointer-events:none}
+.archive-heading:after{width:min(690px,96%);height:209px;border-style:dashed;opacity:.8}
+.main-nav{gap:clamp(13px,2.2vw,32px)}
+.main-nav button{white-space:nowrap}
+.index-codices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,3vw,38px);max-width:1080px;margin:10px auto 30px}
+.codex-tile{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;min-height:400px;padding:38px 28px 32px;text-align:center;border:1px solid #c6a86b7a;background:linear-gradient(150deg,#15212de8,#0b111ce8 65%,#151f29ef);box-shadow:0 15px 50px #0007,inset 0 0 35px #c4a66b0b;transition:background .3s,border .3s,transform .3s;isolation:isolate}
+.codex-tile:before{content:"";position:absolute;inset:8px;border:1px solid #b59c6452;pointer-events:none}
+.codex-tile:after{content:"◆";position:absolute;top:-10px;color:#c5ae7b;font-size:13px;background:#131b25;padding:0 6px;left:calc(50% - 12px)}
+.codex-tile:hover,.codex-tile:focus-visible{border-color:#edcf90;transform:translateY(-3px);background:linear-gradient(150deg,#273341ed,#111824f0 65%,#1b2838e8)}
+.student-codex{background:linear-gradient(150deg,#1c2929e8,#0c171be8 65%,#182825ef)}
+.codex-illustration{width:175px;height:175px;display:grid;place-items:center;position:relative;margin-bottom:17px}
+.codex-illustration>img{width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 0 20px #d0b27a28)}
+.codex-orbit{position:absolute;inset:0;border:1px solid #ceb78348;border-radius:50%;box-shadow:0 0 0 13px #b79a5c0a,0 0 35px #b79a5c15;animation:rotate 50s linear infinite}
+.codex-orbit:before{content:"✧";position:absolute;top:-12px;color:var(--gold);left:calc(50% - 8px)}
+.house-wheel{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:2px;place-items:center}
+.house-wheel>img{width:82px;height:82px}
+.codex-latin{font-family:var(--latin);font-size:clamp(1.4rem,3vw,2.4rem);line-height:1.2;color:#eadcbd;letter-spacing:.02em}
+.codex-tile strong{font-family:var(--serif);font-size:1.05rem;color:#dfd4bd;margin:13px 0 5px}
+.codex-description{font-size:.86rem;color:#bfc3c8;line-height:1.75}
+.codex-open{font-family:var(--serif);font-size:.9rem;color:var(--gold-light);margin-top:26px;border-top:1px solid #b79a5c50;padding:12px 28px 0}
+.index-other{display:flex;justify-content:center;gap:18px;margin-bottom:50px;flex-wrap:wrap}
+.index-other button{border:1px solid #b69e6566;padding:12px 25px;background:#101925cc;color:#d5c49a}
+.house-section{margin:0 auto 25px;max-width:1320px}
+.house-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.house-card{isolation:isolate;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;position:relative;padding:20px 8px 16px;border:1px solid color-mix(in srgb,var(--house-accent),transparent 64%);background:linear-gradient(155deg,var(--house-dark),#090e17 90%);box-shadow:inset 0 0 28px #0006;transition:box-shadow .3s,border .3s;overflow:hidden}
+.house-card:before{content:"";position:absolute;inset:6px;border:1px solid color-mix(in srgb,var(--house-accent),transparent 85%);z-index:-1;pointer-events:none}
+.house-card:hover,.house-card[aria-pressed=true]{border-color:var(--house-accent);box-shadow:inset 0 -2px var(--house-accent),0 0 25px color-mix(in srgb,var(--house-main),transparent 60%)}
+.house-card img{height:clamp(88px,10vw,145px);width:clamp(88px,10vw,145px);object-fit:contain;filter:drop-shadow(0 5px 12px #0008);transition:filter .3s}
+.house-card:hover img,.house-card[aria-pressed=true] img{filter:drop-shadow(0 0 15px color-mix(in srgb,var(--house-accent),transparent 60%))}
+.house-latin{font-family:var(--latin);font-size:1.45rem;color:var(--house-accent);font-weight:400}
+.house-card strong{font-size:.95rem;font-weight:500;color:#eae4d7}
+.house-card small{color:#c2c7cb;font-size:.74rem;margin-top:8px;line-height:1.6}
+.house-detail{display:flex;align-items:center;gap:24px;margin:18px 0 12px;padding:18px 24px;border:1px solid color-mix(in srgb,var(--house-color),transparent 66%);background:#0b1420df}
+.house-detail img{width:90px;height:100px;object-fit:contain}
+.house-detail h2{color:var(--house-color);margin:4px 0;font:1.4rem var(--serif)}
+.house-detail p:last-child{margin:8px 0 0;line-height:1.9;color:#d4d8de;font-size:.92rem}
+#allHouses{margin-top:13px}
+.mini-crest{width:40px;height:50px;object-fit:contain;max-width:100%}
+.profile-crest{width:45px;height:45px;object-fit:contain}
+#profile[data-kind=student] .portrait-frame img{aspect-ratio:4/5}
+#profile[data-kind=student] .portrait-astrolabe{inset:-12px}
+#profile[data-kind=student] .record-column{min-width:0}
+#profile[data-kind=student] .detail-navigation{overflow-x:auto;scrollbar-width:thin}
+.student-prose p{font-size:1rem;line-height:1.95;color:#d7dadf;word-break:keep-all;overflow-wrap:anywhere;margin:0 0 1.3em}
+.student-prose strong{color:#f1e4c9;font-weight:650}
+.student-prose h3{color:var(--gold-light)}
+.pending-record{min-height:220px;text-align:center;padding:25px}
+.pending-record .wax-seal{display:inline-grid;place-items:center;margin:6px auto 18px}
+#profile[data-kind=student] .dialogue-entry{display:flex;gap:12px;align-items:flex-start;padding:15px}
+#profile[data-kind=student] .dialogue-entry p{margin:0;white-space:pre-wrap}
+.relation-scroll{overflow:auto;border:1px solid var(--gold-line);max-height:650px;scrollbar-width:thin}
+.relation-scroll .constellation{border:0;min-width:590px;min-height:560px}
+.relations-toolbar{flex-wrap:wrap;gap:12px}
+.relations-toolbar label{display:inline-flex;align-items:center;gap:9px}
+.relation-node{width:106px}
+.relation-node img{width:59px;height:67px}
+.relation-node strong{white-space:normal;font-size:.74rem}
+.relation-edge-button{font-size:.64rem;padding:6px 8px;min-height:34px}
+body.motion-off .codex-orbit{animation:none}
+@media(max-width:900px){.main-nav{gap:clamp(12px,3vw,30px)}.codex-tile{min-height:350px}.house-card{padding:16px 6px 14px}.house-card small{font-size:.69rem}.house-detail{padding:15px 18px}}
+@media(max-width:650px){.main-nav{gap:0;justify-content:space-between;height:auto;min-height:47px}.main-nav button{font-size:.71rem;letter-spacing:0;padding:10px 5px}.index-codices{grid-template-columns:1fr;gap:18px}.codex-tile{min-height:300px;padding:20px 20px 24px}.codex-illustration{width:135px;height:135px}.codex-illustration>img{width:100px;height:100px}.house-wheel>img{width:61px;height:61px}.codex-latin{font-size:1.85rem}.codex-open{margin-top:18px}.house-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.house-card img{height:95px;width:95px}.house-detail{align-items:flex-start;gap:12px}.house-detail img{width:55px;height:64px}.house-detail p:last-child{font-size:.82rem}.student-prose p{font-size:.92rem;line-height:1.9}.index-other{gap:8px}.index-other button{padding:10px 14px;font-size:.83rem}.intro-controls{flex-wrap:wrap;justify-content:center}.archive-heading:before,.archive-heading:after{height:140px}}
+/* Final readability and collision audit */
+#profile[data-kind=student] .portrait-frame img{aspect-ratio:1}
+.constellation .relation-node{width:98px;padding:6px 4px;min-height:93px;line-height:1.35}
+.constellation .relation-node img{width:49px;height:53px;margin:0 auto 5px;display:block}
+.constellation .relation-node strong{font-size:.7rem;word-break:keep-all;overflow-wrap:normal}
+.constellation .relation-node small{font-size:.65rem;color:#b7b9bc;display:block;margin-top:3px}
+.relation-scroll .constellation{min-width:700px;min-height:650px}
+.relation-scroll{max-height:730px}
+.relation-detail .eyebrow{overflow-wrap:anywhere}
+.grimoire-overlay:not(.is-open):before{content:"";position:absolute;width:min(76vw,720px);aspect-ratio:1;border:1px solid #bba36b2b;border-radius:50%;box-shadow:0 0 0 26px #d0af6910,0 0 0 65px #d0af6909;pointer-events:none;animation:archive-halo 9s ease-in-out infinite}
+.grimoire-overlay>*{position:relative}
+@keyframes archive-halo{0%,100%{opacity:.4}50%{opacity:.85}}
+.book-stage.unsealing .cover-orbit{filter:drop-shadow(0 0 21px #e7cc85);transition:filter .2s}
+body.motion-off .grimoire-overlay:before{animation:none}
+@media(max-width:650px){
+ .character-cards:has(.character-card:only-child){grid-template-columns:1fr}
+ .character-cards:has(.character-card:only-child) .character-card{flex-direction:row;text-align:left;padding:12px;min-height:85px}
+ .character-cards:has(.character-card:only-child) .card-information{flex:1}
+ .character-cards:has(.character-card:only-child) .card-symbol{display:block}
+ .student-prose p{overflow-wrap:break-word}
+}
+/* Second seal: a separate record inside the confidential dossier. */
+.deep-record{margin-top:1.6rem;scroll-margin-top:100px;border-color:#ab8d5555}
+.deep-chapter{border-top:1px solid #bfa16a30;margin-top:1.5rem;padding-top:1rem}
+.deep-chapter h4{font-size:1.13rem;letter-spacing:.025em;color:#e4c992;margin:0 0 .8rem}
+.deep-chapter p:last-child{margin-bottom:0}
+.intro-controls{flex-wrap:wrap;justify-content:center}

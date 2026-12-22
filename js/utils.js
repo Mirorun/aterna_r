@@ -70,7 +70,6 @@ export function setPortrait(img, meta, name, { personal = false } = {}) {
   img.onload = null;
   img.alt = name + " " + (personal ? "개인 설정 초상화" : "원본 초상화");
   const local = new URL("./" + meta.image, document.baseURI).href;
-  const remote = "https://mirorun.github.io/Aterna/" + meta.image;
   const saved = personal
     ? storage.get("aeterna_fixed_portrait_v2_" + meta.id)
     : null;
@@ -94,12 +93,14 @@ export function setPortrait(img, meta, name, { personal = false } = {}) {
   img.onload = () => {
     clearTimeout(img._fallbackTimer);
   };
-  img.src = saved || remote;
+  img.src = saved || local;
   if (img.src !== local) img._fallbackTimer = setTimeout(useLocal, 4000);
+  else fallback = true;
 }
 export function bindPortraits(root, data, catalog) {
   $$("img[data-portrait]", root).forEach((img) => {
     const id = img.dataset.portrait;
-    setPortrait(img, { ...catalog[id], id }, data[id].koreanName);
+    const m=catalog[id];
+    if(m.thumb){img.onerror=()=>{img.onerror=null;setPortrait(img,{...m,id},data[id].koreanName)};img.src=new URL("./"+m.thumb,document.baseURI).href;img.alt=data[id].koreanName+" 초상화";}else setPortrait(img,{...m,id},data[id].koreanName);
   });
 }

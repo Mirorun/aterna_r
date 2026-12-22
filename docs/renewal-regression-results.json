@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-22T22:47:27.333Z",
+  "browser": "Chrome via Playwright",
+  "imageStrategy": "All images served from project-local originals; no external image request required",
+  "passed": 41,
+  "failed": 0,
+  "results": [
+    {
+      "name": "기본 무음: AudioContext 미생성",
+      "status": "pass"
+    },
+    {
+      "name": "키보드로 마도서 개봉 및 중복 클릭 방어",
+      "status": "pass"
+    },
+    {
+      "name": "마도서 닫기·생략·반복 개봉",
+      "status": "pass"
+    },
+    {
+      "name": "원문 데이터 3명 전체 일치",
+      "status": "pass"
+    },
+    {
+      "name": "노에 보클레르: 초상화·이름·인적사항·경력·평가 원문",
+      "status": "pass"
+    },
+    {
+      "name": "노에 보클레르: 상세 탭 4개·공식/기밀 전환",
+      "status": "pass"
+    },
+    {
+      "name": "노에 보클레르: 전체 선택지와 원본 대사",
+      "status": "pass"
+    },
+    {
+      "name": "루치아노 페라리: 초상화·이름·인적사항·경력·평가 원문",
+      "status": "pass"
+    },
+    {
+      "name": "루치아노 페라리: 상세 탭 4개·공식/기밀 전환",
+      "status": "pass"
+    },
+    {
+      "name": "루치아노 페라리: 전체 선택지와 원본 대사",
+      "status": "pass"
+    },
+    {
+      "name": "에리스 아르카디아: 초상화·이름·인적사항·경력·평가 원문",
+      "status": "pass"
+    },
+    {
+      "name": "에리스 아르카디아: 상세 탭 4개·공식/기밀 전환",
+      "status": "pass"
+    },
+    {
+      "name": "에리스 아르카디아: 전체 선택지와 원본 대사",
+      "status": "pass"
+    },
+    {
+      "name": "노에 방어 보석 안정→경계→긴급→안정",
+      "status": "pass"
+    },
+    {
+      "name": "노에 주문 3종 반전·초기화",
+      "status": "pass"
+    },
+    {
+      "name": "루치아노 모노클 3개 구역 회전",
+      "status": "pass"
+    },
+    {
+      "name": "비약 2종·비행 술식의 조건 및 결과 보존",
+      "status": "pass"
+    },
+    {
+      "name": "에리스 마력 15·44·45·79·80·100과 동기화",
+      "status": "pass"
+    },
+    {
+      "name": "에리스 조교 지원·취소",
+      "status": "pass"
+    },
+    {
+      "name": "빠른 연속 전환 60회 후 최종 상태 정합",
+      "status": "pass"
+    },
+    {
+      "name": "캐릭터 검색: 한글·원어·악센트 생략·빈 결과",
+      "status": "pass"
+    },
+    {
+      "name": "교원 기록부의 다른 유형 제외 및 소속 필터",
+      "status": "pass"
+    },
+    {
+      "name": "관계도 노드·관계선 설명·개별 필터·상세 이동",
+      "status": "pass"
+    },
+    {
+      "name": "입학 허가서·열람증 생성 및 이름 이스케이프",
+      "status": "pass"
+    },
+    {
+      "name": "열람증 PNG 실제 다운로드와 PNG 헤더",
+      "status": "pass"
+    },
+    {
+      "name": "인쇄 버튼 호출·A4 인쇄 미디어 PDF",
+      "status": "pass"
+    },
+    {
+      "name": "숨겨진 룬과 교원 탐색 표식",
+      "status": "pass"
+    },
+    {
+      "name": "초상화 확대 및 Escape 닫기",
+      "status": "pass"
+    },
+    {
+      "name": "선택형 개인 초상화 저장·기본 복구",
+      "status": "pass"
+    },
+    {
+      "name": "오디오 옵트인·BGM·음량·음소거",
+      "status": "pass"
+    },
+    {
+      "name": "시각 효과 설정·OS 동작 줄이기·탭 키보드",
+      "status": "pass"
+    },
+    {
+      "name": "시각 환경·인트로 생략 설정 재방문 유지 / 오디오는 다시 무음",
+      "status": "pass"
+    },
+    {
+      "name": "1920×1080 레이아웃·가로 스크롤·모바일 주요 조작",
+      "status": "pass"
+    },
+    {
+      "name": "1440×900 레이아웃·가로 스크롤·모바일 주요 조작",
+      "status": "pass"
+    },
+    {
+      "name": "768×1024 레이아웃·가로 스크롤·모바일 주요 조작",
+      "status": "pass"
+    },
+    {
+      "name": "390×844 레이아웃·가로 스크롤·모바일 주요 조작",
+      "status": "pass"
+    },
+    {
+      "name": "360×800 레이아웃·가로 스크롤·모바일 주요 조작",
+      "status": "pass"
+    },
+    {
+      "name": "모바일 터치: 마도서·캐릭터·아티팩트·조제·조율·관계도",
+      "status": "pass"
+    },
+    {
+      "name": "로컬 에셋 HTTP 오류·실행 콘솔 오류 없음",
+      "status": "pass"
+    },
+    {
+      "name": "공식 이미지 실패 시 로컬 원본 fallback",
+      "status": "pass"
+    },
+    {
+      "name": "루트 경로와 /Aterna/ 경로 모두 상대 모듈 실행",
+      "status": "pass"
+    }
+  ],
+  "errors": [],
+  "networkErrors": []
+}

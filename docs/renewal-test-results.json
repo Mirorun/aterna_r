@@ -1,0 +1,89 @@
+{
+  "report": [
+    {
+      "name": "마도서 및 통합 목차",
+      "status": "pass"
+    },
+    {
+      "name": "교원 6명, 신규 교원 3명 정보 미등록",
+      "status": "pass"
+    },
+    {
+      "name": "원본 교수 상세 탭, 시뮬레이터 및 대사",
+      "status": "pass"
+    },
+    {
+      "name": "기존 교수 봉인 해제 및 재봉인",
+      "status": "pass"
+    },
+    {
+      "name": "기숙사 네 문장·학생 3명",
+      "status": "pass"
+    },
+    {
+      "name": "기숙사 필터 및 빈 기숙사",
+      "status": "pass"
+    },
+    {
+      "name": "학생 검색·학년 필터",
+      "status": "pass"
+    },
+    {
+      "name": "학생 봉인 및 원문 대사",
+      "status": "pass"
+    },
+    {
+      "name": "관계도 9명, 유형 및 개인 필터, 확대와 상세 열기",
+      "status": "pass"
+    },
+    {
+      "name": "기존 입학허가서 생성 및 PNG 내보내기",
+      "status": "pass"
+    },
+    {
+      "name": "오디오 분리, 설정, 초상화 확대",
+      "status": "pass"
+    },
+    {
+      "name": "이스터에그 여백 룬",
+      "status": "pass"
+    },
+    {
+      "name": "모바일 390px 화면과 이동",
+      "status": "pass"
+    },
+    {
+      "name": "직접 링크 및 재방문",
+      "status": "pass"
+    },
+    {
+      "name": "교원 신장(승인된 추가 정보)",
+      "status": "pass"
+    },
+    {
+      "name": "학생 요약 원문 및 대사 보존",
+      "status": "pass"
+    },
+    {
+      "name": "중간 분량 학생 기록·핵심 행동 및 학습 태도",
+      "status": "pass"
+    },
+    {
+      "name": "니콜로 2단계 봉인·재봉인",
+      "status": "pass"
+    },
+    {
+      "name": "오리지널 BGM 자동 시작·탐색 지속·독립 전환·설정 유지",
+      "status": "pass"
+    },
+    {
+      "name": "몰입 저해 문구 삭제 (문서·봉인·설정)",
+      "status": "pass"
+    },
+    {
+      "name": "브라우저 오류 없음",
+      "status": "pass"
+    }
+  ],
+  "errors": []
+}

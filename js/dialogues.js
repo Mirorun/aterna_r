@@ -33,7 +33,7 @@ export class Dialogues {
   render(character) {
     const id = character.id,
       index = this.indices[id] ?? -1;
-    return `<section class="conversation" aria-label="선택지 대화 체험"><div class="conversation-header"><img data-portrait="${e(id)}" alt=""><div><small>CONVERSATION · 원문 대사 기반</small><h3>${e(character.koreanName)}</h3></div></div><div class="conversation-line" id="conversationLine" aria-live="polite">${e(index < 0 ? character.quote : character.dialogues[index].line)}</div><div class="conversation-choices">${character.dialogues.map((d, i) => `<button data-dialogue="${i}" aria-pressed="${index === i}">${e(prompts[id]?.[i] || d.situation)}</button>`).join("")}</div><p class="source-note">${index < 0 ? "상황을 선택하면 해당 원문 기록이 재생됩니다." : "원문 상황: " + e(character.dialogues[index].situation)} · 새로운 대사를 덧붙이지 않았습니다.</p></section><section class="record-section"><h3>대사 아카이브</h3>${character.dialogues.map((d) => `<div class="dialogue-entry"><small>${e(d.situation)}</small><p>${e(d.line)}</p></div>`).join("")}</section>`;
+    return `<section class="conversation" aria-label="대화 기록"><div class="conversation-header"><img data-portrait="${e(id)}" alt=""><div><small>CONVERSATION · AETERNA</small><h3>${e(character.koreanName)}</h3></div></div><div class="conversation-line" id="conversationLine" aria-live="polite">${e(index < 0 ? character.quote : character.dialogues[index].line)}</div><div class="conversation-choices">${character.dialogues.map((d, i) => `<button data-dialogue="${i}" aria-pressed="${index === i}">${e(prompts[id]?.[i] || d.situation)}</button>`).join("")}</div><p class="source-note">${index < 0 ? "상황을 선택하세요." : "기록 상황: " + e(character.dialogues[index].situation)}</p></section><section class="record-section"><h3>대사 아카이브</h3>${character.dialogues.map((d) => `<div class="dialogue-entry"><small>${e(d.situation)}</small><p>${e(d.line)}</p></div>`).join("")}</section>`;
   }
   choose(character, index, root) {
     if (!character.dialogues[index]) return;
@@ -46,8 +46,8 @@ export class Dialogues {
         b.setAttribute("aria-pressed", Number(b.dataset.dialogue) === index),
       );
     root.querySelector(".conversation .source-note").textContent =
-      "원문 상황: " +
+      "기록 상황: " +
       character.dialogues[index].situation +
-      " · 새로운 대사를 덧붙이지 않았습니다.";
+      "";
   }
 }
